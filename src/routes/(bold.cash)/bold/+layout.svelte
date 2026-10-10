@@ -1,6 +1,6 @@
 <script>
 	import '../../../app.css';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	let { children } = $props();
 </script>
@@ -22,31 +22,31 @@
 <nav class="w-dvw">
 	<ul>
 		<li>
-			<a href="{base}/bold">Dashboard</a>
+			<a href={resolve('/bold')}>Dashboard</a>
 		</li>
 
 		<li>
-			<a href="{base}/bold/borrow">Borrow</a>
+			<a href={resolve('/bold/borrow')}>Borrow</a>
 		</li>
 
 		<li>
-			<a href="{base}/bold/earn">Earn</a>
+			<a href={resolve('/bold/earn')}>Earn</a>
 		</li>
 
 		<li>
-			<a href="{base}/bold/leverage">Leverage</a>
+			<a href={resolve('/bold/leverage')}>Leverage</a>
 		</li>
 
 		<li>
-			<a href="{base}/bold/loan">Loan</a>
+			<a href={resolve('/bold/loan')}>Loan</a>
 		</li>
 
 		<li>
-			<a href="{base}/bold/redeem">Redeem</a>
+			<a href={resolve('/bold/redeem')}>Redeem</a>
 		</li>
 
 		<li>
-			<a href="{base}/bold/stake">Stake</a>
+			<a href={resolve('/bold/stake')}>Stake</a>
 		</li>
 	</ul>
 </nav>

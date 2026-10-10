@@ -1,7 +1,3 @@
-<script>
-	import { base } from '$app/paths';
-</script>
-
 <main class="font-fira-sans flex h-dvh flex-col justify-stretch">
 	<article
 		class="flex min-h-dvh w-dvw items-center justify-evenly portrait:flex-col portrait:justify-stretch landscape:flex-row"
@@ -65,7 +61,7 @@
 				&mdash; AMM to clawback value from sandwitch attacks<br />
 				<!-- <a
 					class="mt-6 decoration-dashed decoration-from-font underline-offset-4"
-					href="{base}/glider"
+					href={resolve('/glider')}
 				>
 					<span class="font-cinzel-decorative font-bold">Glider</span></a
 				>
