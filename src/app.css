@@ -28,7 +28,8 @@
 /* What the logo is made of. Static, so they are there for the 3D scene to read */
 @theme static {
 	--color-bone: var(--color-eigenweiss);
-	--color-iron: #4c4f55;
+	--color-iron: #4c4f55; /* the metal itself, for the scene to light */
+	--color-iron-lit: #8b8f96; /* the same iron as the scene shows it, for flat drawings */
 }
 
 @theme {
@@ -38,6 +39,27 @@
 	--container-desktop-4k: 2049rem;
 
 	--spacing: 0.25rem;
+}
+
+/* Text cut out of whatever is behind it. The colour is for icons, and for what can't clip */
+@utility text-cut {
+	@apply text-iron-lit bg-clip-text;
+	-webkit-text-fill-color: transparent;
+}
+
+/*
+ * Cinzel headings in iron that catches the light a quarter of the way down: dark at 0,
+ * lit at 0.25, dark at 1. Counted from the top of the capitals (0.21em into a line) to
+ * the baseline (1.05em), not across the line, and again on every line
+ */
+@utility text-forged {
+	@apply text-cut bg-size-[100%_1lh];
+	background-image: linear-gradient(
+		in oklab,
+		var(--color-iron) 0.21em,
+		var(--color-iron-lit) 0.42em,
+		var(--color-iron) 1.05em
+	);
 }
 
 @layer base {
@@ -59,7 +81,8 @@
 	}
 
 	a {
-		@apply underline;
+		@apply text-cut decoration-iron-lit box-decoration-clone underline;
+		@apply from-iron-lit to-iron bg-radial-[circle];
 	}
 }
 

@@ -14,7 +14,7 @@
 
 <main class="font-openmono flex min-h-dvh flex-col items-center justify-center p-5">
 	<h1
-		class="font-cinzel-decorative mb-5 text-center text-[2rem] font-bold tracking-widest"
+		class="font-cinzel-decorative text-forged mb-5 text-center text-[2rem] font-bold tracking-widest"
 	>
 		Experiments:
 	</h1>

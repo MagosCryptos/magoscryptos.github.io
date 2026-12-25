@@ -32,7 +32,7 @@
 	</h1>
 
 	<h2
-		class="font-cinzel-decorative mt-8 mb-5 text-center text-[2rem] font-bold tracking-widest"
+		class="font-cinzel-decorative text-forged mt-8 mb-5 text-center text-[2rem] font-bold tracking-widest"
 	>
 		{missing ? 'Block Not Found' : 'Machine Spirit Displeased'}:
 	</h2>
