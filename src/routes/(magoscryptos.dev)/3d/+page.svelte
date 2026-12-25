@@ -9,6 +9,7 @@
 	let thickness = $state(1.2);
 	let bevel = $state(0.08);
 	let gap = $state(0);
+	let gyroscope = $state(true);
 	let speed = $state(prefersReducedMotion.current ? 0 : 0.3);
 
 	/** @type {Scene} */
@@ -44,11 +45,12 @@
 	</div>
 {/snippet}
 
-{#snippet slider(label, get, set, min, max)}
+{#snippet slider(label, get, set, min, max, disabled = false)}
 	<label class="flex items-center justify-between gap-4">
 		{label}
 		<input
-			class="accent-eigenweiss w-[13rem]"
+			class="accent-eigenweiss w-[13rem] disabled:opacity-40"
+			{disabled}
 			type="range"
 			{min}
 			{max}
@@ -63,7 +65,16 @@
 
 	<div class="min-h-0 min-w-0 flex-1 cursor-grab touch-none active:cursor-grabbing">
 		<Canvas>
-			<Scene bind:this={scene} {gearMaterial} {omegaMaterial} {thickness} {bevel} {gap} {speed} />
+			<Scene
+				bind:this={scene}
+				{gearMaterial}
+				{omegaMaterial}
+				{thickness}
+				{bevel}
+				{gap}
+				{speed}
+				{gyroscope}
+			/>
 		</Canvas>
 	</div>
 
@@ -100,7 +111,8 @@
 			() => gap,
 			(v) => (gap = v),
 			-4,
-			4
+			4,
+			gyroscope
 		)}
 		{@render slider(
 			'Speed',
@@ -109,11 +121,22 @@
 			-3,
 			3
 		)}
+		<label class="flex cursor-pointer items-center justify-between gap-4">
+			Gyroscope
+			<input
+				type="checkbox"
+				class="border-eigenweiss/40 text-eigenweiss checked:bg-eigenweiss size-5 cursor-pointer rounded bg-transparent"
+				bind:checked={gyroscope}
+			/>
+		</label>
 		<div class="mt-2 flex gap-4">
 			<button
 				type="button"
 				class="border-eigenweiss/40 hover:border-eigenweiss flex-1 cursor-pointer rounded border py-1"
-				onclick={() => scene.front()}
+				onclick={() => {
+					gyroscope = false;
+					scene.front();
+				}}
 			>
 				Face front
 			</button>
