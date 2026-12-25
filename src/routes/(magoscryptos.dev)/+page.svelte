@@ -3,7 +3,7 @@
 		class="flex min-h-dvh w-dvw items-center justify-evenly portrait:flex-col portrait:justify-stretch landscape:flex-row"
 	>
 		<section class="w-[21rem] justify-self-start p-5 portrait:w-full">
-			<div class="animate-appear mx-auto flex max-w-[21rem] flex-col place-self-center">
+			<div class="animate-appear mx-auto flex max-w-[17.5rem] flex-col place-self-center">
 				<svg
 					class="tablet:mt-10 tablet:mb-5 tablet:size-[13rem] mx-auto mt-4 mb-3 size-[10rem]"
 					version="1.1"
@@ -34,7 +34,7 @@
 				</svg>
 
 				<h1
-					class="font-cinzel-decorative text-center text-[2rem] font-extrabold tracking-wider tracking-widest"
+					class="font-cinzel-decorative text-center text-[1.667rem] font-extrabold tracking-wider tracking-widest"
 				>
 					Magos Cryptos
 				</h1>
@@ -45,11 +45,11 @@
 			class="tablet:min-h-[31rem] flex min-h-[27rem] w-1/2 animate-[appear_0.2s] flex-col items-center justify-center p-5 portrait:w-full portrait:shrink-0 landscape:w-[42rem]"
 		>
 			<h2
-				class="font-cinzel-decorative mb-8 w-full text-center text-[2.333rem] font-bold tracking-widest"
+				class="font-cinzel-decorative mb-7 w-full text-center text-[2rem] font-bold tracking-widest"
 			>
 				Coming Soon:
 			</h2>
-			<p class="max-w-[42rem] text-left text-[2rem] font-normal tracking-wider">
+			<p class="max-w-[42rem] text-left text-[1.667rem] font-normal tracking-wider">
 				<a
 					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
 					href="https://bold.magoscryptos.dev"
