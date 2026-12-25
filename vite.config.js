@@ -19,7 +19,9 @@ export default defineConfig({
 			}),
 
 			paths: {
-				base: process.argv.includes('dev') ? '' : process.env.BASE_PATH
+				base: process.argv.includes('dev') ? '' : process.env.BASE_PATH,
+				// 404.html is served at any depth, so its assets need absolute paths
+				relative: false
 			}
 		})
 	],

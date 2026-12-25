@@ -69,3 +69,31 @@
 		}
 	}
 }
+
+@theme {
+	/* a gear that strains against a stuck tooth, slips back and tries again */
+	--animate-jammed: jammed 4s ease-in-out infinite;
+	@keyframes jammed {
+		0%,
+		45%,
+		100% {
+			transform: rotate(0deg);
+		}
+		12% {
+			transform: rotate(11deg);
+		}
+		15%,
+		21%,
+		27% {
+			transform: rotate(9deg);
+		}
+		18%,
+		24%,
+		30% {
+			transform: rotate(12deg);
+		}
+		36% {
+			transform: rotate(-4deg);
+		}
+	}
+}
