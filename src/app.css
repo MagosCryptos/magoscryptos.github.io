@@ -1,7 +1,8 @@
 @import 'tailwindcss';
-/* device breakpoints only: tablet, laptop, desktop, desktop-4k */
+/* device breakpoints and root sizes only */
 @import '@ergoui/ergoui/core/breakpoints-theme';
 @import '@ergoui/ergoui/core/breakpoints-variants';
+@import '@ergoui/ergoui/core/responsive-rem-utilities';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
@@ -27,14 +28,16 @@
 
 @layer base {
 	/*
-	 * Root size per device tier:
-	 * mobile:  360..428px / 16px = 22.5..26.75rem width; 32.75 css px/deg
-	 * tablet:  ~20 deg ~820px; 41 css px/deg; 2.05rem/deg
-	 * laptop:  ~24 deg ~50rem
-	 * desktop: ~30 deg; 1.67rem/deg
+	 * Root size comes from ergo-responsive-rem on <html> (app.html): 14, 16, 18, 20px
+	 * for mobile, tablet, laptop, desktop. 1rem is the x-height, not the font size,
+	 * so body text is 2rem.
 	 */
 	:root {
-		@apply tablet:text-[20px] laptop:text-[24px] desktop:text-[28px] desktop-4k:text-[32px] text-[16px] leading-[1.5] subpixel-antialiased;
+		@apply leading-[1.5] subpixel-antialiased;
+	}
+
+	body {
+		@apply text-[2rem];
 	}
 
 	html {
