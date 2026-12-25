@@ -51,7 +51,10 @@
 			</h2>
 			<br />
 			<p class="max-w-[32rem] text-left text-[1.5rem] font-normal tracking-wider">
-				<a class="mt-9 decoration-dashed decoration-from-font underline-offset-4">
+				<a
+					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
+					href="https://bold.magoscryptos.dev"
+				>
 					<span class="font-cinzel-decorative font-bold">BOLD</span>
 				</a>
 				&mdash; frontend for true DeFi stablecoin<br />
