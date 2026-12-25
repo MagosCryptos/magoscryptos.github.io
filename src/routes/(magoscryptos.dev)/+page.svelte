@@ -30,7 +30,7 @@
 				<a class="mt-9" href="https://github.com/MagosCryptos/heavy">
 					<span class="font-cinzel-decorative font-bold">HEAVY</span>
 				</a>
-				&mdash; modern frontend for BOLD stablecoin<br />
+				&mdash; BOLD&rsquo;s frontend ported to SvelteKit<br />
 				<a class="mt-9" href="https://github.com/MagosCryptos/web3state-svelte">
 					<span class="font-cinzel-decorative font-bold">web3state-svelte</span>
 				</a>
@@ -47,6 +47,10 @@
 					<span class="font-cinzel-decorative font-bold">ChainSword</span>
 				</a>
 				&mdash; AMM to clawback value from sandwich attacks<br />
+				<a class="mt-9" href="https://bold.magoscryptos.dev">
+					<span class="font-cinzel-decorative font-bold">BOLD frontend</span>
+				</a>
+				&mdash; independently run frontend for BOLD stablecoin<br />
 				<!-- <a
 					class="mt-6"
 					href={resolve('/glider')}

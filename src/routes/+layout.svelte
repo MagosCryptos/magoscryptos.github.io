@@ -20,7 +20,7 @@
 	<meta property="og:title" content="Magos Cryptos" />
 	<meta
 		property="og:description"
-		content="Home of HEAVY, a modern frontend for BOLD stablecoin, and web3state-svelte"
+		content="Home of HEAVY, BOLD’s frontend ported to SvelteKit, and web3state-svelte"
 	/>
 	<meta property="og:url" content="https://magoscryptos.dev/" />
 	<meta property="og:image" content="https://magoscryptos.dev/og.png" />
