@@ -6,43 +6,66 @@
 	import Stage from '../Stage.svelte';
 	import { angle, next } from './cog.js';
 
-	let { gearMaterial, omegaMaterial, teeth, duration, pause, perspective, pull, ticking } =
-		$props();
+	let {
+		gearMaterial,
+		omegaMaterial,
+		teeth,
+		duration,
+		pause,
+		perspective,
+		pull,
+		ticking,
+		progress = $bindable(0)
+	} = $props();
 
 	const gear = gearOf(1, 0);
 	const omega = omegaOf(1, 0);
 
 	let from = $state(0);
-	let progress = $state(0);
-	let asked = $state(false);
-	// The teeth of the step under way, whatever is asked for the next
-	let stride = $state(0);
+	let moving = $state(false);
+	let begunWith = $state(0);
+	// A step under way keeps to the teeth it began with
+	const stride = $derived(moving ? begunWith : teeth);
 	let waited = 0;
+
+	function land() {
+		from = next(from, stride);
+		progress = 0;
+		waited = 0;
+	}
+
+	/** One step now, without the wait, or what is left of the one the timeline is in */
+	export function step() {
+		if (moving) return;
+		if (progress >= 1) land();
+		begunWith = teeth;
+		moving = true;
+	}
+
+	/** Hold it at one moment of a step @param {number} to */
+	export function scrub(to) {
+		moving = false;
+		waited = 0;
+		progress = to;
+	}
 
 	useTask(
 		(delta) => {
 			// A tab that was away is not owed the time it missed
 			const passed = Math.min(delta, 0.05);
-			if (progress === 0) {
+			if (!moving) {
 				waited += passed;
-				if (!asked && waited < pause) return;
-				stride = teeth;
+				if (waited < pause) return;
+				step();
 			}
 			progress = Math.min(progress + passed / duration, 1);
 			if (progress < 1) return;
-			from = next(from, stride);
-			progress = 0;
-			waited = 0;
-			asked = false;
+			land();
+			moving = false;
 		},
 		// A step once begun is finished
-		{ running: () => ticking || asked || progress > 0 }
+		{ running: () => ticking || moving }
 	);
-
-	/** One step now, without the wait */
-	export function step() {
-		asked = true;
-	}
 
 	const turned = $derived(swing(progress, pull));
 	const lens = $derived(Math.max(perspective * depth(turned), 0.12));

@@ -16,14 +16,23 @@
 	let pull = $state(1.8);
 	let ticking = $state(!prefersReducedMotion.current);
 
+	let progress = $state(0);
+
 	/** @type {Scene} */
 	let logo;
+
+	/** @param {number} to */
+	function scrub(to) {
+		ticking = false;
+		logo.scrub(to);
+	}
 </script>
 
 <Bench title="Step" heading="The gear of the Magos Cryptos logo, turning in steps">
 	{#snippet scene()}
 		<Scene
 			bind:this={logo}
+			bind:progress
 			{gearMaterial}
 			{omegaMaterial}
 			{teeth}
@@ -42,6 +51,7 @@
 	<Slider label="Pause" bind:value={pause} min={0} max={2} />
 	<Slider label="Perspective" bind:value={perspective} min={0} max={70} step={1} />
 	<Slider label="Swing" bind:value={pull} min={0} max={3} step={0.1} />
+	<Slider label="Timeline" bind:value={() => progress, scrub} min={0} max={1} />
 	<Check label="Ticking" bind:checked={ticking} />
 	<button
 		type="button"
