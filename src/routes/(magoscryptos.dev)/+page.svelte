@@ -1,4 +1,4 @@
-<main class="font-fira-sans flex h-dvh flex-col justify-stretch">
+<main class="font-fira-sans flex min-h-dvh flex-col justify-stretch">
 	<article
 		class="flex min-h-dvh w-dvw items-center justify-evenly portrait:flex-col portrait:justify-stretch landscape:flex-row"
 	>
@@ -60,7 +60,11 @@
 				<a class="mt-9 decoration-dashed decoration-from-font underline-offset-4">
 					<span class="font-cinzel-decorative font-bold">ChainSword</span>
 				</a>
-				&mdash; AMM to clawback value from sandwitch attacks<br />
+				&mdash; AMM to clawback value from sandwich attacks<br />
+				<a class="mt-9 decoration-dashed decoration-from-font underline-offset-4">
+					<span class="font-cinzel-decorative font-bold">web3state-svelte</span>
+				</a>
+				&mdash; live onchain data and transactions for Svelte 5<br />
 				<!-- <a
 					class="mt-6 decoration-dashed decoration-from-font underline-offset-4"
 					href={resolve('/glider')}
