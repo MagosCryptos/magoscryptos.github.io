@@ -7,8 +7,20 @@
 	import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 	import { GEAR, OMEGA } from '#lib/logo-paths.js';
 	import { MATERIALS } from './materials.js';
+	import { pose } from './timeline.js';
 
-	let { gearMaterial, omegaMaterial, thickness, bevel, gap, speed, gyroscope } = $props();
+	let {
+		gearMaterial,
+		omegaMaterial,
+		thickness,
+		bevel,
+		gap,
+		duration,
+		flat,
+		loop,
+		progress = $bindable(0),
+		playing = $bindable(false)
+	} = $props();
 
 	const { scene, renderer, camera, size, invalidate } = useThrelte();
 
@@ -90,56 +102,60 @@
 		};
 	});
 
-	let angle = $state(0);
-
-	/*
-	 * The gyroscope: the gear tumbles about x and carries the omega, which spins
-	 * about y inside it, clear of it up to a thickness of 2.5 while the two share a
-	 * centre, so the gap closes. Their rates are the golden ratio apart, so the figure
-	 * never repeats. Let go of, each swings on to its nearest whole turn: the logo again
-	 */
-	const TURN = Math.PI * 2;
-	const RATES = [3, 3 * 1.618]; // radians a second, at a speed of 1
-	let gimbals = $state([0, 0]);
-	let engaged = $state(0); // 0 the logo, 1 the gyroscope
-	let settled = $state(true);
-	let rates = [0, 0];
-	/** @type {number[] | null} */
-	let goals = null;
-
-	$effect(() => {
-		void [gyroscope, speed];
-		settled = false;
-	});
+	const REST = 1.2; // seconds the logo is held before it shows off
+	let rested = 0;
 
 	useTask(
 		(delta) => {
-			// A tab that was away is not owed the turns it missed
+			// A tab that was away is not owed the time it missed
 			const passed = Math.min(delta, 0.05);
-			angle -= passed * speed;
-			engaged += ((gyroscope ? 1 : 0) - engaged) * (1 - Math.exp(-5 * passed));
-
-			if (gyroscope) {
-				goals = null;
-				const grip = 1 - Math.exp(-2 * passed);
-				rates = rates.map((rate, i) => rate + (RATES[i] * speed - rate) * grip);
-			} else {
-				goals ??= gimbals.map((at, i) => Math.round((at + rates[i] / 2) / TURN) * TURN);
-				// A spring that arrives without swinging past
-				rates = rates.map((rate, i) => rate + (9 * (goals[i] - gimbals[i]) - 6 * rate) * passed);
+			if (progress >= 1) progress = 0;
+			if (rested < REST) {
+				rested += passed;
+				return;
 			}
-			gimbals = gimbals.map((at, i) => at + rates[i] * passed);
-
-			const still = rates.every((rate) => Math.abs(rate) < 0.001);
-			if (!still || speed !== 0) return;
-			if (gyroscope ? engaged < 0.999 : engaged > 0.001) return;
-			if (goals) gimbals = goals;
-			settled = true;
+			progress = Math.min(progress + passed / duration, 1);
+			if (progress < 1) return;
+			rested = 0;
+			if (!loop) playing = false;
 		},
-		{ running: () => speed !== 0 || !settled }
+		{ running: () => playing }
 	);
 
-	const apart = $derived(gap * (1 - engaged));
+	/** Show off now, without the wait */
+	export function play() {
+		progress = 0;
+		rested = REST;
+		playing = true;
+	}
+
+	const at = $derived(pose(progress));
+	// A sheet has no inside to light, so it is never quite nothing
+	const depth = $derived(flat ? Math.max(at.solid, 0.001) : 1);
+	const apart = $derived(flat ? 0 : gap * (1 - at.solid));
+
+	// Flat, both pieces are the site's own colour, laid over whatever the light and
+	// the tone mapping made of them: the logo as the page draws it
+	const paint = { value: 1 };
+	$effect(() => {
+		paint.value = flat ? 1 - at.solid : 0;
+		invalidate();
+	});
+
+	/**
+	 * Set as it is made: as a prop, Threlte takes `onBeforeCompile` for an event
+	 * @param {import('three').Material} material
+	 */
+	function paintable(material) {
+		material.onBeforeCompile = (shader) => {
+			shader.uniforms.paint = paint;
+			shader.fragmentShader = `uniform float paint;\n${shader.fragmentShader}`.replace(
+				'#include <dithering_fragment>',
+				`#include <dithering_fragment>
+				gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(233.0, 233.0, 226.0) / 255.0, paint);`
+			);
+		};
+	}
 
 	/** @type {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls | undefined} */
 	let controls = $state.raw();
@@ -157,11 +173,7 @@
 	}
 </script>
 
-<T.PerspectiveCamera
-	makeDefault
-	fov={FOV}
-	position={[distance * 0.42, distance * 0.2, distance * 0.885]}
->
+<T.PerspectiveCamera makeDefault fov={FOV} position={[0, 0, distance]}>
 	<OrbitControls
 		bind:ref={controls}
 		enableDamping
@@ -174,16 +186,16 @@
 <T.DirectionalLight position={[6, 9, 10]} intensity={2} />
 <T.DirectionalLight position={[-9, -3, -6]} intensity={1} />
 
-<T.Group rotation.x={gimbals[0]}>
-	<T.Mesh rotation.z={angle} position.z={-apart / 2}>
+<T.Group rotation.x={at.tumble}>
+	<T.Mesh position.z={-apart / 2} scale.z={depth}>
 		<T is={gear} />
-		<T.MeshPhysicalMaterial {...MATERIALS[gearMaterial]} />
+		<T.MeshPhysicalMaterial oncreate={paintable} {...MATERIALS[gearMaterial]} />
 	</T.Mesh>
 
-	<T.Group rotation.y={gimbals[1]}>
-		<T.Mesh position.z={apart / 2}>
+	<T.Group rotation.y={at.spin}>
+		<T.Mesh position.z={apart / 2} scale.z={depth}>
 			<T is={omega} />
-			<T.MeshPhysicalMaterial {...MATERIALS[omegaMaterial]} />
+			<T.MeshPhysicalMaterial oncreate={paintable} {...MATERIALS[omegaMaterial]} />
 		</T.Mesh>
 	</T.Group>
 </T.Group>

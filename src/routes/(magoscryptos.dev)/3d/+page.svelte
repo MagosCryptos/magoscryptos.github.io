@@ -7,10 +7,13 @@
 	let gearMaterial = $state('Brass');
 	let omegaMaterial = $state('Bone');
 	let thickness = $state(1.2);
-	let bevel = $state(0.08);
+	let bevel = $state(0);
 	let gap = $state(0);
-	let gyroscope = $state(true);
-	let speed = $state(prefersReducedMotion.current ? 0 : 0.3);
+	let flat = $state(true);
+	let duration = $state(3.2);
+	let loop = $state(false);
+	let progress = $state(0);
+	let playing = $state(!prefersReducedMotion.current);
 
 	/** @type {Scene} */
 	let scene;
@@ -60,6 +63,17 @@
 	</label>
 {/snippet}
 
+{#snippet check(label, get, set)}
+	<label class="flex cursor-pointer items-center justify-between gap-4">
+		{label}
+		<input
+			type="checkbox"
+			class="border-eigenweiss/40 text-eigenweiss size-5 cursor-pointer rounded bg-transparent"
+			bind:checked={get, set}
+		/>
+	</label>
+{/snippet}
+
 <main class="font-openmono flex h-dvh text-[1.333rem] portrait:flex-col">
 	<h1 class="sr-only">The Magos Cryptos logo in 3D</h1>
 
@@ -67,13 +81,16 @@
 		<Canvas>
 			<Scene
 				bind:this={scene}
+				bind:progress
+				bind:playing
 				{gearMaterial}
 				{omegaMaterial}
 				{thickness}
 				{bevel}
 				{gap}
-				{speed}
-				{gyroscope}
+				{duration}
+				{flat}
+				{loop}
 			/>
 		</Canvas>
 	</div>
@@ -112,31 +129,50 @@
 			(v) => (gap = v),
 			-4,
 			4,
-			gyroscope
+			flat
 		)}
 		{@render slider(
-			'Speed',
-			() => speed,
-			(v) => (speed = v),
-			-3,
-			3
+			'Seconds',
+			() => duration,
+			(v) => (duration = v),
+			1,
+			8
 		)}
-		<label class="flex cursor-pointer items-center justify-between gap-4">
-			Gyroscope
-			<input
-				type="checkbox"
-				class="border-eigenweiss/40 text-eigenweiss checked:bg-eigenweiss size-5 cursor-pointer rounded bg-transparent"
-				bind:checked={gyroscope}
-			/>
-		</label>
-		<div class="mt-2 flex gap-4">
+		{@render slider(
+			'Timeline',
+			() => progress,
+			(v) => {
+				playing = false;
+				progress = v;
+			},
+			0,
+			1
+		)}
+		{@render check(
+			'Flat at rest',
+			() => flat,
+			(v) => (flat = v)
+		)}
+		{@render check(
+			'Loop',
+			() => loop,
+			(v) => {
+				loop = v;
+				if (v) playing = true;
+			}
+		)}
+		<button
+			type="button"
+			class="bg-eigenweiss text-eigengrau mt-2 cursor-pointer rounded py-1 hover:bg-white"
+			onclick={() => scene.play()}
+		>
+			Show off
+		</button>
+		<div class="flex gap-4">
 			<button
 				type="button"
 				class="border-eigenweiss/40 hover:border-eigenweiss flex-1 cursor-pointer rounded border py-1"
-				onclick={() => {
-					gyroscope = false;
-					scene.front();
-				}}
+				onclick={() => scene.front()}
 			>
 				Face front
 			</button>
