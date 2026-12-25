@@ -4,13 +4,19 @@
 	import { MATERIALS } from './materials.js';
 	import Scene from './Scene.svelte';
 
-	let gearMaterial = $state('Brass');
-	let omegaMaterial = $state('Bone');
-	let thickness = $state(1.2);
+	let gearMaterial = $state('Iron');
+	let omegaMaterial = $state('Iron');
+	let thickness = $state(1);
 	let bevel = $state(0);
 	let gap = $state(0);
 	let flat = $state(true);
-	let duration = $state(3.2);
+	let duration = $state(2.2);
+	let perspective = $state(60);
+	let gearRoll = $state(1);
+	let gearTumble = $state(0.5);
+	let gearTwist = $state(0.5);
+	let omegaTumble = $state(1);
+	let omegaTwist = $state(1);
 	let loop = $state(false);
 	let progress = $state(0);
 	let playing = $state(!prefersReducedMotion.current);
@@ -48,16 +54,17 @@
 	</div>
 {/snippet}
 
-{#snippet slider(label, get, set, min, max, disabled = false)}
-	<label class="flex items-center justify-between gap-4">
-		{label}
+{#snippet slider(label, get, set, min, max, step = 0.01, disabled = false)}
+	<label class="flex items-center gap-3" class:opacity-40={disabled}>
+		<span class="flex-1">{label}</span>
+		<span class="tabular-nums" aria-hidden="true">{+get().toFixed(2)}</span>
 		<input
-			class="accent-eigenweiss w-[13rem] disabled:opacity-40"
-			{disabled}
+			class="accent-eigenweiss w-[8.5rem]"
 			type="range"
+			{disabled}
 			{min}
 			{max}
-			step="0.01"
+			{step}
 			bind:value={get, set}
 		/>
 	</label>
@@ -89,6 +96,12 @@
 				{bevel}
 				{gap}
 				{duration}
+				{perspective}
+				{gearRoll}
+				{gearTumble}
+				{gearTwist}
+				{omegaTumble}
+				{omegaTwist}
 				{flat}
 				{loop}
 			/>
@@ -96,7 +109,7 @@
 	</div>
 
 	<form
-		class="flex flex-col justify-center gap-3 overflow-y-auto p-5 landscape:w-[25rem]"
+		class="flex flex-col justify-center-safe gap-2 overflow-y-auto p-5 portrait:max-h-[50dvh] landscape:w-[25rem]"
 		onsubmit={(event) => event.preventDefault()}
 	>
 		{@render material(
@@ -129,6 +142,7 @@
 			(v) => (gap = v),
 			-4,
 			4,
+			0.01,
 			flat
 		)}
 		{@render slider(
@@ -137,6 +151,54 @@
 			(v) => (duration = v),
 			1,
 			8
+		)}
+		{@render slider(
+			'Perspective',
+			() => perspective,
+			(v) => (perspective = v),
+			5,
+			70,
+			1
+		)}
+		{@render slider(
+			'Gear roll',
+			() => gearRoll,
+			(v) => (gearRoll = v),
+			0,
+			4,
+			0.25
+		)}
+		{@render slider(
+			'Gear tumble',
+			() => gearTumble,
+			(v) => (gearTumble = v),
+			0,
+			4,
+			0.5
+		)}
+		{@render slider(
+			'Gear twist',
+			() => gearTwist,
+			(v) => (gearTwist = v),
+			0,
+			4,
+			0.5
+		)}
+		{@render slider(
+			'Omega tumble',
+			() => omegaTumble,
+			(v) => (omegaTumble = v),
+			0,
+			4,
+			1
+		)}
+		{@render slider(
+			'Omega twist',
+			() => omegaTwist,
+			(v) => (omegaTwist = v),
+			0,
+			4,
+			0.5
 		)}
 		{@render slider(
 			'Timeline',

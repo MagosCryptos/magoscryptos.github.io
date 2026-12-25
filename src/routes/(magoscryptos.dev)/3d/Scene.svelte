@@ -1,13 +1,13 @@
 <script>
 	import { T, useTask, useThrelte } from '@threlte/core';
 	import { OrbitControls } from '@threlte/extras';
-	import { ExtrudeGeometry, PMREMGenerator, Triangle, Vector3 } from 'three';
+	import { Color, ExtrudeGeometry, PMREMGenerator, Triangle, Vector3 } from 'three';
 	import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 	import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 	import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 	import { GEAR, OMEGA } from '#lib/logo-paths.js';
-	import { MATERIALS } from './materials.js';
-	import { pose } from './timeline.js';
+	import { MATERIALS, resolved } from './materials.js';
+	import { gearTime, nearness, omegaTime, roll, solidity, turn } from './timeline.js';
 
 	let {
 		gearMaterial,
@@ -16,15 +16,23 @@
 		bevel,
 		gap,
 		duration,
+		perspective,
+		gearRoll,
+		gearTumble,
+		gearTwist,
+		omegaTumble,
+		omegaTwist,
 		flat,
 		loop,
 		progress = $bindable(0),
 		playing = $bindable(false)
 	} = $props();
 
+	/** @param {string} name */
+	const made = (name) => ({ ...MATERIALS[name], color: resolved(MATERIALS[name].color) });
+
 	const { scene, renderer, camera, size, invalidate } = useThrelte();
 
-	const FOV = 35;
 	const BOX = 800; // the logo's, 8 units across in the scene
 
 	/** @param {string} d */
@@ -81,12 +89,6 @@
 	const gear = $derived(extrude(gearShapes, thickness, bevel));
 	const omega = $derived(extrude(omegaShapes, thickness, bevel));
 
-	// Far enough to hold the logo by whichever side is shorter
-	const distance = $derived.by(() => {
-		const aspect = $size.width / $size.height || 1;
-		return 5.2 / Math.tan((FOV * Math.PI) / 360) / Math.min(aspect, 1);
-	});
-
 	// Something for metal to reflect, made here: nothing is downloaded
 	$effect(() => {
 		const generator = new PMREMGenerator(renderer);
@@ -129,16 +131,20 @@
 		playing = true;
 	}
 
-	const at = $derived(pose(progress));
-	// A sheet has no inside to light, so it is never quite nothing
-	const depth = $derived(flat ? Math.max(at.solid, 0.001) : 1);
-	const apart = $derived(flat ? 0 : gap * (1 - at.solid));
+	// Tumble is about x, twist about y. The gear's twist carries its tumble, and the
+	// omega's tumble its twist, so the two never turn alike
+	const gearAt = $derived(turn(gearTime(progress), gearTwist, gearTumble));
+	const rolled = $derived(roll(gearTime(progress), gearRoll));
+	const omegaAt = $derived(turn(omegaTime(progress), omegaTumble, omegaTwist));
+	const solid = $derived(solidity(progress));
+	const apart = $derived(flat ? 0 : gap * (1 - solid));
 
-	// Flat, both pieces are the site's own colour, laid over whatever the light and
+	// Flat, both pieces are bone, the site's own colour, laid over whatever the light and
 	// the tone mapping made of them: the logo as the page draws it
 	const paint = { value: 1 };
+	const bone = { value: new Color(resolved('--color-bone')).convertLinearToSRGB() };
 	$effect(() => {
-		paint.value = flat ? 1 - at.solid : 0;
+		paint.value = flat ? 1 - solid : 0;
 		invalidate();
 	});
 
@@ -149,19 +155,53 @@
 	function paintable(material) {
 		material.onBeforeCompile = (shader) => {
 			shader.uniforms.paint = paint;
-			shader.fragmentShader = `uniform float paint;\n${shader.fragmentShader}`.replace(
-				'#include <dithering_fragment>',
-				`#include <dithering_fragment>
-				gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(233.0, 233.0, 226.0) / 255.0, paint);`
-			);
+			shader.uniforms.bone = bone;
+			shader.fragmentShader =
+				`uniform float paint;\nuniform vec3 bone;\n${shader.fragmentShader}`.replace(
+					'#include <dithering_fragment>',
+					`#include <dithering_fragment>
+				gl_FragColor.rgb = mix(gl_FragColor.rgb, bone, paint);`
+				);
 		};
 	}
 
 	/** @type {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls | undefined} */
 	let controls = $state.raw();
+	/** @type {import('three').PerspectiveCamera | undefined} */
+	let eye = $state.raw();
+
+	const REACH = 5.2; // from the middle to the edge of the view, by its shorter side
+
+	// A dolly zoom: the camera comes near as its lens widens, so the logo keeps its size
+	// and only its perspective grows. From afar it has no sides to see, and is flat
+	const distance = $derived.by(() => {
+		const nearest = REACH / Math.tan((perspective * Math.PI) / 360);
+		return nearest / (flat ? Math.max(nearness(progress), 0.002) : 1);
+	});
+	const fov = $derived.by(() => {
+		const aspect = $size.width / $size.height || 1;
+		return (Math.atan(REACH / Math.min(aspect, 1) / distance) * 360) / Math.PI;
+	});
+
+	// Moved along the line it is on, which keeps the turn and zoom given it by hand
+	let stood = 0;
+	$effect(() => {
+		if (!eye || !controls) return;
+		if (stood) eye.position.multiplyScalar(distance / stood);
+		else eye.position.set(0, 0, distance);
+		stood = distance;
+		eye.fov = fov;
+		eye.near = distance / 100;
+		eye.far = distance * 10;
+		eye.updateProjectionMatrix();
+		// Here, not as props: those land before the move, and would hold the camera back
+		controls.minDistance = distance * 0.6;
+		controls.maxDistance = distance * 4;
+		invalidate();
+	});
 
 	export function front() {
-		camera.current.position.set(0, 0, distance);
+		eye?.position.set(0, 0, distance);
 		controls?.update();
 		invalidate();
 	}
@@ -173,29 +213,33 @@
 	}
 </script>
 
-<T.PerspectiveCamera makeDefault fov={FOV} position={[0, 0, distance]}>
-	<OrbitControls
-		bind:ref={controls}
-		enableDamping
-		enablePan={false}
-		minDistance={6}
-		maxDistance={60}
-	/>
+<T.PerspectiveCamera makeDefault bind:ref={eye}>
+	<OrbitControls bind:ref={controls} enableDamping enablePan={false} />
 </T.PerspectiveCamera>
 
 <T.DirectionalLight position={[6, 9, 10]} intensity={2} />
 <T.DirectionalLight position={[-9, -3, -6]} intensity={1} />
 
-<T.Group rotation.x={at.tumble}>
-	<T.Mesh position.z={-apart / 2} scale.z={depth}>
-		<T is={gear} />
-		<T.MeshPhysicalMaterial oncreate={paintable} {...MATERIALS[gearMaterial]} />
-	</T.Mesh>
+<T.Group rotation.y={gearAt.outer}>
+	<T.Group rotation.x={gearAt.inner}>
+		<T.Group rotation.z={rolled}>
+			<!-- An Euler of x, y, z turns about y first: the other way round from its parents -->
+			<T.Group rotation={[gearAt.back.inner, gearAt.back.outer, 0]}>
+				<T.Mesh position.z={-apart / 2}>
+					<T is={gear} />
+					<T.MeshPhysicalMaterial oncreate={paintable} {...made(gearMaterial)} />
+				</T.Mesh>
+			</T.Group>
+		</T.Group>
+	</T.Group>
+</T.Group>
 
-	<T.Group rotation.y={at.spin}>
-		<T.Mesh position.z={apart / 2} scale.z={depth}>
+<!-- The omega tumbles whole turns only, or it would land on its head: its twist alone needs putting back -->
+<T.Group rotation.x={omegaAt.outer}>
+	<T.Group rotation.y={omegaAt.inner + omegaAt.back.inner}>
+		<T.Mesh position.z={apart / 2}>
 			<T is={omega} />
-			<T.MeshPhysicalMaterial oncreate={paintable} {...MATERIALS[omegaMaterial]} />
+			<T.MeshPhysicalMaterial oncreate={paintable} {...made(omegaMaterial)} />
 		</T.Mesh>
 	</T.Group>
 </T.Group>
