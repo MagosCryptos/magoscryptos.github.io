@@ -15,6 +15,7 @@
 		"test": "npm run test:unit -- --run"
 	},
 	"devDependencies": {
+		"@ergoui/ergoui": "^0.0.3",
 		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^10.0.1",
 		"@sveltejs/adapter-static": "^4.0.2",
