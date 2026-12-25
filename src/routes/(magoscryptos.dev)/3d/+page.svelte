@@ -21,10 +21,7 @@
 	<ul class="text-[1.667rem]">
 		{#each EXPERIMENTS as { path, name, about } (path)}
 			<li>
-				<a
-					class="font-cinzel-decorative font-bold decoration-dashed decoration-from-font underline-offset-4"
-					href={resolve(path)}
-				>
+				<a class="font-cinzel-decorative font-bold" href={resolve(path)}>
 					{name}
 				</a>
 				&mdash; {about}

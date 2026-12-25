@@ -41,8 +41,6 @@
 		{missing ? 'reorg, typo or heresy' : 'ours, not yours'}<br />
 		<span class="font-cinzel-decorative font-bold">Gas</span> &mdash; spent, non-refundable<br />
 		<span class="font-cinzel-decorative font-bold">Remedy</span> &mdash;
-		<a class="decoration-dashed decoration-from-font underline-offset-4" href={resolve('/')}>
-			return to the canonical chain
-		</a>
+		<a href={resolve('/')}> return to the canonical chain </a>
 	</p>
 </main>

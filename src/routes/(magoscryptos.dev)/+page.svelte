@@ -27,17 +27,11 @@
 				Released:
 			</h2>
 			<p class="mb-8 w-full max-w-[42rem] text-left text-[1.667rem] font-normal">
-				<a
-					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
-					href="https://github.com/MagosCryptos/heavy"
-				>
+				<a class="mt-9" href="https://github.com/MagosCryptos/heavy">
 					<span class="font-cinzel-decorative font-bold">HEAVY</span>
 				</a>
 				&mdash; modern frontend for BOLD stablecoin<br />
-				<a
-					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
-					href="https://github.com/MagosCryptos/web3state-svelte"
-				>
+				<a class="mt-9" href="https://github.com/MagosCryptos/web3state-svelte">
 					<span class="font-cinzel-decorative font-bold">web3state-svelte</span>
 				</a>
 				&mdash; live chain state and robust transactions for Svelte 5<br />
@@ -49,12 +43,12 @@
 				Coming Soon:
 			</h2>
 			<p class="w-full max-w-[42rem] text-left text-[1.667rem] font-normal">
-				<a class="mt-9 decoration-dashed decoration-from-font underline-offset-4">
+				<a class="mt-9">
 					<span class="font-cinzel-decorative font-bold">ChainSword</span>
 				</a>
 				&mdash; AMM to clawback value from sandwich attacks<br />
 				<!-- <a
-					class="mt-6 decoration-dashed decoration-from-font underline-offset-4"
+					class="mt-6"
 					href={resolve('/glider')}
 				>
 					<span class="font-cinzel-decorative font-bold">Glider</span></a
@@ -70,10 +64,12 @@
 						height="96"
 						xmlns="http://www.w3.org/2000/svg"
 					>
-						<radialGradient id="iron">
-							<stop offset="0" class="[stop-color:var(--color-iron-lit)]" />
-							<stop offset="1" class="[stop-color:var(--color-iron)]" />
-						</radialGradient>
+						<!-- As the text of links (app.css) -->
+						<linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" class="[stop-color:var(--color-iron)]" />
+							<stop offset="0.5" class="[stop-color:var(--color-iron-lit)]" />
+							<stop offset="1" class="[stop-color:var(--glow)]" />
+						</linearGradient>
 						<path
 							fill="url(#iron)"
 							fill-rule="evenodd"
