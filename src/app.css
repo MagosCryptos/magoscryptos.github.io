@@ -6,13 +6,21 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+/* https://openmono.com, SIL OFL 1.1 (static/licenses/OpenMono-OFL.txt), cut down to Latin */
+@font-face {
+	font-family: 'OpenMono Condensed';
+	src: url('./lib/fonts/OpenMono-Condensed.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
 @theme {
 	--color-eigengrau: rgb(22, 22, 29);
 	--color-eigenweiss: rgb(233, 233, 226);
 
-	--font-fira-sans: 'Fira Sans', 'sans-serif';
-	--font-cinzel: 'Cinzel', 'serif';
-	--font-cinzel-decorative: 'Cinzel Decorative', 'serif';
+	--font-openmono: 'OpenMono Condensed', ui-monospace, monospace;
+	--font-cinzel-decorative: 'Cinzel Decorative', serif;
 
 	--ui-navbar-size: 4rem;
 }

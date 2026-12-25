@@ -1,4 +1,4 @@
-<main class="font-fira-sans flex min-h-dvh flex-col justify-stretch">
+<main class="font-openmono flex min-h-dvh flex-col justify-stretch">
 	<article
 		class="flex min-h-dvh w-dvw items-center justify-evenly portrait:flex-col portrait:justify-stretch landscape:flex-row"
 	>
@@ -49,7 +49,7 @@
 			>
 				Coming Soon:
 			</h2>
-			<p class="max-w-[42rem] text-left text-[1.667rem] font-normal tracking-wider">
+			<p class="max-w-[42rem] text-left text-[1.667rem] font-normal">
 				<a
 					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
 					href="https://bold.magoscryptos.dev"
