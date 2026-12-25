@@ -10,9 +10,10 @@
 	let bevel = $state(0);
 	let gap = $state(0);
 	let flat = $state(true);
-	let duration = $state(2.2);
+	let duration = $state(1);
 	let perspective = $state(60);
-	let gearRoll = $state(1);
+	let pull = $state(1.8);
+	let gearRoll = $state(0.5);
 	let gearTumble = $state(0.5);
 	let gearTwist = $state(0.5);
 	let omegaTumble = $state(1);
@@ -97,6 +98,7 @@
 				{gap}
 				{duration}
 				{perspective}
+				{pull}
 				{gearRoll}
 				{gearTumble}
 				{gearTwist}
@@ -149,7 +151,7 @@
 			'Seconds',
 			() => duration,
 			(v) => (duration = v),
-			1,
+			0.4,
 			8
 		)}
 		{@render slider(
@@ -159,6 +161,14 @@
 			5,
 			70,
 			1
+		)}
+		{@render slider(
+			'Swing',
+			() => pull,
+			(v) => (pull = v),
+			0,
+			3,
+			0.1
 		)}
 		{@render slider(
 			'Gear roll',

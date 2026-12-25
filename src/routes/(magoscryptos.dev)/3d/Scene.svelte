@@ -1,13 +1,13 @@
 <script>
 	import { T, useTask, useThrelte } from '@threlte/core';
 	import { OrbitControls } from '@threlte/extras';
-	import { Color, ExtrudeGeometry, PMREMGenerator, Triangle, Vector3 } from 'three';
+	import { ExtrudeGeometry, PMREMGenerator, Triangle, Vector3 } from 'three';
 	import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 	import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 	import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 	import { GEAR, OMEGA } from '#lib/logo-paths.js';
 	import { MATERIALS, resolved } from './materials.js';
-	import { gearTime, nearness, omegaTime, roll, solidity, turn } from './timeline.js';
+	import { closed, depth, gearTime, omegaTime, roll, swing, turn } from './timeline.js';
 
 	let {
 		gearMaterial,
@@ -17,6 +17,7 @@
 		gap,
 		duration,
 		perspective,
+		pull,
 		gearRoll,
 		gearTumble,
 		gearTwist,
@@ -133,37 +134,12 @@
 
 	// Tumble is about x, twist about y. The gear's twist carries its tumble, and the
 	// omega's tumble its twist, so the two never turn alike
-	const gearAt = $derived(turn(gearTime(progress), gearTwist, gearTumble));
-	const rolled = $derived(roll(gearTime(progress), gearRoll));
-	const omegaAt = $derived(turn(omegaTime(progress), omegaTumble, omegaTwist));
-	const solid = $derived(solidity(progress));
-	const apart = $derived(flat ? 0 : gap * (1 - solid));
-
-	// Flat, both pieces are bone, the site's own colour, laid over whatever the light and
-	// the tone mapping made of them: the logo as the page draws it
-	const paint = { value: 1 };
-	const bone = { value: new Color(resolved('--color-bone')).convertLinearToSRGB() };
-	$effect(() => {
-		paint.value = flat ? 1 - solid : 0;
-		invalidate();
-	});
-
-	/**
-	 * Set as it is made: as a prop, Threlte takes `onBeforeCompile` for an event
-	 * @param {import('three').Material} material
-	 */
-	function paintable(material) {
-		material.onBeforeCompile = (shader) => {
-			shader.uniforms.paint = paint;
-			shader.uniforms.bone = bone;
-			shader.fragmentShader =
-				`uniform float paint;\nuniform vec3 bone;\n${shader.fragmentShader}`.replace(
-					'#include <dithering_fragment>',
-					`#include <dithering_fragment>
-				gl_FragColor.rgb = mix(gl_FragColor.rgb, bone, paint);`
-				);
-		};
-	}
+	const gearTurned = $derived(swing(gearTime(progress), pull));
+	const omegaTurned = $derived(swing(omegaTime(progress), pull));
+	const gearAt = $derived(turn(gearTurned, gearTwist, gearTumble));
+	const rolled = $derived(roll(gearTurned, gearRoll));
+	const omegaAt = $derived(turn(omegaTurned, omegaTumble, omegaTwist));
+	const apart = $derived(flat ? 0 : gap * (1 - closed(progress)));
 
 	/** @type {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls | undefined} */
 	let controls = $state.raw();
@@ -174,10 +150,9 @@
 
 	// A dolly zoom: the camera comes near as its lens widens, so the logo keeps its size
 	// and only its perspective grows. From afar it has no sides to see, and is flat
-	const distance = $derived.by(() => {
-		const nearest = REACH / Math.tan((perspective * Math.PI) / 360);
-		return nearest / (flat ? Math.max(nearness(progress), 0.002) : 1);
-	});
+	// The lens, in degrees, is what runs in a straight line. It is never quite shut
+	const lens = $derived(flat ? Math.max(perspective * depth(progress), 0.12) : perspective);
+	const distance = $derived(REACH / Math.tan((lens * Math.PI) / 360));
 	const fov = $derived.by(() => {
 		const aspect = $size.width / $size.height || 1;
 		return (Math.atan(REACH / Math.min(aspect, 1) / distance) * 360) / Math.PI;
@@ -227,7 +202,7 @@
 			<T.Group rotation={[gearAt.back.inner, gearAt.back.outer, 0]}>
 				<T.Mesh position.z={-apart / 2}>
 					<T is={gear} />
-					<T.MeshPhysicalMaterial oncreate={paintable} {...made(gearMaterial)} />
+					<T.MeshPhysicalMaterial {...made(gearMaterial)} />
 				</T.Mesh>
 			</T.Group>
 		</T.Group>
@@ -239,7 +214,7 @@
 	<T.Group rotation.y={omegaAt.inner + omegaAt.back.inner}>
 		<T.Mesh position.z={apart / 2}>
 			<T is={omega} />
-			<T.MeshPhysicalMaterial oncreate={paintable} {...made(omegaMaterial)} />
+			<T.MeshPhysicalMaterial {...made(omegaMaterial)} />
 		</T.Mesh>
 	</T.Group>
 </T.Group>
