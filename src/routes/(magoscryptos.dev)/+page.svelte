@@ -52,11 +52,11 @@
 			<p class="max-w-[42rem] text-left text-[1.667rem] font-normal">
 				<a
 					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
-					href="https://bold.magoscryptos.dev"
+					href="https://github.com/MagosCryptos/heavy"
 				>
-					<span class="font-cinzel-decorative font-bold">BOLD</span>
+					<span class="font-cinzel-decorative font-bold">HEAVY</span>
 				</a>
-				&mdash; frontend for true DeFi stablecoin<br />
+				&mdash; modern frontend for BOLD stablecoin<br />
 				<a class="mt-9 decoration-dashed decoration-from-font underline-offset-4">
 					<span class="font-cinzel-decorative font-bold">ChainSword</span>
 				</a>
