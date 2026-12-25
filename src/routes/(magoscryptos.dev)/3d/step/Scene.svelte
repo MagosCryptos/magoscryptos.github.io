@@ -2,8 +2,8 @@
 	import { T, useTask } from '@threlte/core';
 	import { depth, swing } from '../easing.js';
 	import { gearOf, omegaOf } from '../logo.js';
-	import { made } from '../materials.js';
 	import Stage from '../Stage.svelte';
+	import Substance from '../Substance.svelte';
 	import { angle, next } from './cog.js';
 
 	let {
@@ -80,10 +80,10 @@
 
 <T.Mesh rotation.z={angle(from, stride, turned)}>
 	<T is={gear} />
-	<T.MeshPhysicalMaterial {...made(gearMaterial)} />
+	<Substance name={gearMaterial} />
 </T.Mesh>
 
 <T.Mesh>
 	<T is={omega} />
-	<T.MeshPhysicalMaterial {...made(omegaMaterial)} />
+	<Substance name={omegaMaterial} />
 </T.Mesh>

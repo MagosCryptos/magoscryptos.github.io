@@ -7,7 +7,7 @@
 	import Scene from './Scene.svelte';
 
 	let gearMaterial = $state('Iron');
-	let omegaMaterial = $state('Iron');
+	let omegaMaterial = $state('Bone');
 	let thickness = $state(1);
 	let bevel = $state(0);
 	let gap = $state(0);

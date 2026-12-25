@@ -31,6 +31,24 @@ function flattenCaps(geometry) {
 }
 
 /**
+ * Lays the bone's grain where the flat logo has it (Logo.svelte): a square from 225 to 575
+ * of its 800. It slants as it goes back, or it would run down the sides in stripes
+ * @param {import('three').BufferGeometry} geometry
+ * @param {number} depth
+ */
+function layGrain(geometry, depth) {
+	const { position, uv } = geometry.attributes;
+	for (let i = 0; i < position.count; i++) {
+		const back = depth / 2 - position.getZ(i);
+		uv.setXY(
+			i,
+			(position.getX(i) + 1.75 + back * 0.8) / 3.5,
+			(position.getY(i) + 1.75 + back * 1.3) / 3.5
+		);
+	}
+}
+
+/**
  * @param {import('three').Shape[]} shapes
  * @param {number} depth
  * @param {number} edge
@@ -53,6 +71,7 @@ function extrude(shapes, depth, edge) {
 	const smooth = toCreasedNormals(geometry, 0.5);
 	if (smooth !== geometry) geometry.dispose();
 	flattenCaps(smooth);
+	layGrain(smooth, depth);
 	return smooth;
 }
 
