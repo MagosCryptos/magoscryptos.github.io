@@ -63,7 +63,7 @@
 				>
 					<span class="font-cinzel-decorative font-bold">web3state-svelte</span>
 				</a>
-				&mdash; robust chain state management for Svelte web<sup>3</sup> apps<br />
+				&mdash; live chain state and robust transactions for Svelte 5<br />
 			</p>
 
 			<h2
