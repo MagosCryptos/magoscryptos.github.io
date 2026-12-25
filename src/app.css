@@ -28,7 +28,7 @@
 /* What the logo is made of. Static, so they are there for the 3D scene to read */
 @theme static {
 	--color-bone: var(--color-eigenweiss);
-	--color-iron: #70737a;
+	--color-iron: #4c4f55;
 }
 
 @theme {

@@ -14,3 +14,6 @@ export const resolved = (color) =>
 	color.startsWith('--')
 		? getComputedStyle(document.documentElement).getPropertyValue(color).trim()
 		: color;
+
+/** @param {string} name */
+export const made = (name) => ({ ...MATERIALS[name], color: resolved(MATERIALS[name].color) });
