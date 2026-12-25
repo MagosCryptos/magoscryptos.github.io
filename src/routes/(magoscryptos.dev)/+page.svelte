@@ -67,7 +67,7 @@
 				>
 					<span class="font-cinzel-decorative font-bold">web3state-svelte</span>
 				</a>
-				&mdash; live onchain data and transactions for Svelte 5<br />
+				&mdash; robust chain state management for Svelte web<sup>3</sup> apps<br />
 				<!-- <a
 					class="mt-6 decoration-dashed decoration-from-font underline-offset-4"
 					href={resolve('/glider')}
