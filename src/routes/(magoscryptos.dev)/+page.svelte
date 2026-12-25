@@ -61,7 +61,10 @@
 					<span class="font-cinzel-decorative font-bold">ChainSword</span>
 				</a>
 				&mdash; AMM to clawback value from sandwich attacks<br />
-				<a class="mt-9 decoration-dashed decoration-from-font underline-offset-4">
+				<a
+					class="mt-9 decoration-dashed decoration-from-font underline-offset-4"
+					href="https://github.com/MagosCryptos/web3state-svelte"
+				>
 					<span class="font-cinzel-decorative font-bold">web3state-svelte</span>
 				</a>
 				&mdash; live onchain data and transactions for Svelte 5<br />
